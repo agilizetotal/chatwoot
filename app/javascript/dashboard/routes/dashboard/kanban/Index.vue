@@ -22,6 +22,8 @@ import { useI18n } from 'vue-i18n';
 import { useStore, useMapGetter } from 'dashboard/composables/store.js';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useAlert } from 'dashboard/composables';
+import { useAdmin } from 'dashboard/composables/useAdmin';
+import KanbanSettingsApi from 'dashboard/api/kanbanSettings';
 import { useEmitter } from 'dashboard/composables/emitter';
 import ConversationApi from 'dashboard/api/inbox/conversation';
 import ConversationLabelsApi from 'dashboard/api/conversations';
@@ -77,18 +79,71 @@ const showConfig = ref(false);
 const now = ref(Date.now());
 let clockTimer = null;
 
-const stageMessagesKey = computed(
-  () => `kanban_stage_messages_${accountId.value}`
-);
-// title -> { text, isPrivate }
-const stageMessages = computed(
-  () => uiSettings.value?.[stageMessagesKey.value] || {}
+// --- Board settings: shared by the whole account, edited by administrators.
+// The first version kept columns and stage messages per user in UI settings;
+// those are still used until an administrator saves the account's board.
+const { isAdmin } = useAdmin();
+const boardSettings = ref({ columns: [], stage_messages: {} });
+let boardReady = false;
+
+const hasAccountSettings = computed(
+  () =>
+    boardSettings.value.columns.length > 0 ||
+    Object.keys(boardSettings.value.stage_messages).length > 0
 );
 
+const legacyColumns = computed(() => {
+  const saved = uiSettings.value?.[settingsKey.value];
+  return Array.isArray(saved) ? saved : [];
+});
+
+// title -> { text, is_private }, the API's shape.
+const legacyStageMessages = computed(() => {
+  const saved =
+    uiSettings.value?.[`kanban_stage_messages_${accountId.value}`] || {};
+  return Object.fromEntries(
+    Object.entries(saved).map(([title, config]) => [
+      title,
+      { text: config?.text || '', is_private: config?.isPrivate !== false },
+    ])
+  );
+});
+
+const rawColumns = computed(() =>
+  hasAccountSettings.value
+    ? boardSettings.value.columns
+    : legacyColumns.value
+);
+
+const stageMessages = computed(() =>
+  hasAccountSettings.value
+    ? boardSettings.value.stage_messages
+    : legacyStageMessages.value
+);
+
+const saveBoardSettings = async changes => {
+  if (!isAdmin.value) return;
+  const previous = boardSettings.value;
+  // Always send the whole board, so legacy per-user values move to the account.
+  const next = {
+    columns: rawColumns.value,
+    stage_messages: stageMessages.value,
+    ...changes,
+  };
+  boardSettings.value = next;
+  try {
+    const { data } = await KanbanSettingsApi.update(next);
+    boardSettings.value = data;
+  } catch (error) {
+    boardSettings.value = previous;
+    useAlert(t('KANBAN.BOARD.SETTINGS_ERROR'));
+  }
+};
+
 const updateStageMessage = (title, changes) => {
-  const current = stageMessages.value[title] || { text: '', isPrivate: true };
-  updateUISettings({
-    [stageMessagesKey.value]: {
+  const current = stageMessages.value[title] || { text: '', is_private: true };
+  saveBoardSettings({
+    stage_messages: {
       ...stageMessages.value,
       [title]: { ...current, ...changes },
     },
@@ -100,9 +155,8 @@ const columns = reactive({});
 let loadGeneration = 0;
 
 const columnTitles = computed(() => {
-  const saved = uiSettings.value?.[settingsKey.value];
   const existing = new Set(allLabels.value.map(l => l.title));
-  return Array.isArray(saved) ? saved.filter(title => existing.has(title)) : [];
+  return rawColumns.value.filter(title => existing.has(title));
 });
 
 const labelColors = computed(() =>
@@ -260,9 +314,7 @@ const scheduleRefresh = () => {
 useEmitter('fetch_conversation_stats', scheduleRefresh);
 
 // --- Column configuration ----------------------------------------------------
-const saveColumns = titles => {
-  updateUISettings({ [settingsKey.value]: titles });
-};
+const saveColumns = titles => saveBoardSettings({ columns: titles });
 
 const toggleColumn = title => {
   const current = [...columnTitles.value];
@@ -323,7 +375,7 @@ const moveConversation = async (conversationId, fromKey, toKey) => {
     await MessageApi.create({
       conversationId,
       message: content,
-      private: config.isPrivate !== false,
+      private: config.is_private !== false,
     });
   } catch (error) {
     useAlert(t('KANBAN.BOARD.STAGE_MESSAGE_ERROR'));
@@ -486,8 +538,16 @@ onMounted(async () => {
     store.dispatch('labels/get'),
     store.dispatch('inboxes/get'),
     store.dispatch('agents/get'),
+    KanbanSettingsApi.show()
+      .then(({ data }) => {
+        boardSettings.value = data;
+      })
+      .catch(() => {
+        // Without the account board the legacy per-user columns still work.
+      }),
   ]);
   reload();
+  boardReady = true;
   intervalTimer = setInterval(silentRefresh, AUTO_REFRESH_MS);
   clockTimer = setInterval(() => {
     now.value = Date.now();
@@ -513,7 +573,7 @@ watch([status, inboxId, assigneeId], () => {
 });
 
 watch(columnTitles, (next, prev) => {
-  if (JSON.stringify(next) !== JSON.stringify(prev)) reload();
+  if (boardReady && JSON.stringify(next) !== JSON.stringify(prev)) reload();
 });
 </script>
 
@@ -633,6 +693,13 @@ watch(columnTitles, (next, prev) => {
       <p class="mb-3 text-sm text-n-slate-11">
         {{ t('KANBAN.BOARD.CONFIGURE_HELP') }}
       </p>
+      <p
+        v-if="!isAdmin"
+        class="flex items-center gap-1.5 mb-3 text-xs text-n-amber-11"
+      >
+        <Icon icon="i-lucide-lock-keyhole" class="size-3.5" />
+        {{ t('KANBAN.BOARD.ADMIN_ONLY') }}
+      </p>
       <p v-if="!allLabels.length" class="text-sm text-n-slate-11">
         {{ t('KANBAN.BOARD.NO_LABELS') }}
       </p>
@@ -641,12 +708,13 @@ watch(columnTitles, (next, prev) => {
           v-for="label in allLabels"
           :key="label.id"
           type="button"
-          class="flex items-center gap-2 px-3 py-1.5 text-sm border rounded-lg"
+          class="flex items-center gap-2 px-3 py-1.5 text-sm border rounded-lg disabled:cursor-not-allowed"
           :class="
             columnTitles.includes(label.title)
               ? 'border-n-brand bg-n-alpha-2 text-n-slate-12'
               : 'border-n-weak text-n-slate-11'
           "
+          :disabled="!isAdmin"
           @click="toggleColumn(label.title)"
         >
           <span
@@ -672,7 +740,7 @@ watch(columnTitles, (next, prev) => {
         >
           <button
             type="button"
-            :disabled="index === 0"
+            :disabled="!isAdmin || index === 0"
             class="disabled:opacity-30"
             @click="moveColumn(title, -1)"
           >
@@ -681,7 +749,7 @@ watch(columnTitles, (next, prev) => {
           {{ title }}
           <button
             type="button"
-            :disabled="index === columnTitles.length - 1"
+            :disabled="!isAdmin || index === columnTitles.length - 1"
             class="disabled:opacity-30"
             @click="moveColumn(title, 1)"
           >
@@ -717,6 +785,7 @@ watch(columnTitles, (next, prev) => {
           <textarea
             :value="stageMessages[title]?.text || ''"
             rows="2"
+            :disabled="!isAdmin"
             class="!mb-2 text-xs"
             :placeholder="t('KANBAN.BOARD.STAGE_MESSAGE_PLACEHOLDER')"
             @change="updateStageMessage(title, { text: $event.target.value })"
@@ -725,9 +794,10 @@ watch(columnTitles, (next, prev) => {
             <input
               type="checkbox"
               class="!mb-0"
-              :checked="stageMessages[title]?.isPrivate !== false"
+              :checked="stageMessages[title]?.is_private !== false"
+              :disabled="!isAdmin"
               @change="
-                updateStageMessage(title, { isPrivate: $event.target.checked })
+                updateStageMessage(title, { is_private: $event.target.checked })
               "
             />
             {{ t('KANBAN.BOARD.STAGE_MESSAGE_PRIVATE') }}
