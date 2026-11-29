@@ -200,3 +200,72 @@ export const renderStageMessage = (template, conversation, stage) => {
     )
     .trim();
 };
+
+// --- Time in stage -----------------------------------------------------------
+// The backend records when each label was added (Kanban::LabelSince).
+export const LABEL_SINCE_KEY = 'kanban_label_since';
+const DAY = 24 * HOUR;
+
+/** When the conversation entered `stage`, or null when it is not known. */
+export const stageSince = (conversation, stage) => {
+  if (!stage || stage === NO_STAGE) return null;
+  const raw = conversation.additional_attributes?.[LABEL_SINCE_KEY]?.[stage];
+  if (!raw) return null;
+  const date = new Date(raw);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+/** Whole days since `date` (0 on the first day). */
+export const daysSince = (date, now = Date.now()) =>
+  date ? Math.max(0, Math.floor((now - date.getTime()) / DAY)) : 0;
+
+/** True when the card has been in its stage for `limit` days or more. */
+export const isStale = (conversation, stage, limit, now = Date.now()) => {
+  if (!limit || limit <= 0) return false;
+  const since = stageSince(conversation, stage);
+  return !!since && daysSince(since, now) >= limit;
+};
+
+/** Copy of the conversation's label-since map with `stage` entered at `now`. */
+export const withStageEntered = (conversation, stage, now = Date.now()) => ({
+  ...(conversation.additional_attributes || {}),
+  [LABEL_SINCE_KEY]: {
+    ...(conversation.additional_attributes?.[LABEL_SINCE_KEY] || {}),
+    [stage]: new Date(now).toISOString(),
+  },
+});
+
+// --- Follow-up agenda --------------------------------------------------------
+export const AGENDA_GROUPS = ['overdue', 'today', 'tomorrow', 'week', 'later'];
+
+const startOfDay = time => {
+  const date = new Date(time);
+  date.setHours(0, 0, 0, 0);
+  return date.getTime();
+};
+
+/** Which agenda group a follow-up date falls in, in the browser's time zone. */
+export const agendaGroupOf = (date, now = Date.now()) => {
+  const time = date.getTime();
+  if (time < now) return 'overdue';
+  const today = startOfDay(now);
+  const day = startOfDay(time);
+  if (day === today) return 'today';
+  // Days are counted on calendar dates so daylight saving shifts do not matter.
+  const days = Math.round((day - today) / DAY);
+  if (days === 1) return 'tomorrow';
+  if (days <= 7) return 'week';
+  return 'later';
+};
+
+/** Groups agenda items ({ follow_up }) in AGENDA_GROUPS order, soonest first. */
+export const groupFollowUps = (items, now = Date.now()) => {
+  const groups = Object.fromEntries(AGENDA_GROUPS.map(name => [name, []]));
+  items.forEach(item => {
+    const date = new Date(item.follow_up);
+    if (Number.isNaN(date.getTime())) return;
+    groups[agendaGroupOf(date, now)].push({ ...item, date });
+  });
+  Object.values(groups).forEach(list => list.sort((a, b) => a.date - b.date));
+  return groups;
+};

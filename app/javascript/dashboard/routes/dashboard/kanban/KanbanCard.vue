@@ -8,11 +8,13 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 import CardPriorityIcon from 'dashboard/components-next/Conversation/ConversationCard/CardPriorityIcon.vue';
 import {
   dealValue,
+  daysSince,
   followUpOf,
   followUpState,
   formatMoney,
   parseMoneyInput,
   relativeTime,
+  stageSince,
   toDateTimeLocal,
 } from './kanbanHelpers';
 
@@ -24,6 +26,9 @@ const props = defineProps({
   isDragging: { type: Boolean, default: false },
   // Ticks from the board so every countdown updates together.
   now: { type: Number, default: () => Date.now() },
+  // Column the card sits in and the account's "alert after N days" for it.
+  stage: { type: String, default: '' },
+  stageLimit: { type: Number, default: 0 },
 });
 
 const emit = defineEmits(['saveValue', 'saveFollowUp']);
@@ -75,6 +80,28 @@ const commitFollowUp = () => {
   emit('saveFollowUp', date.toISOString());
 };
 
+// --- Time in stage -----------------------------------------------------------
+const since = computed(() => stageSince(props.conversation, props.stage));
+const stale = computed(
+  () =>
+    !!since.value &&
+    props.stageLimit > 0 &&
+    daysSince(since.value, props.now) >= props.stageLimit
+);
+const sinceText = computed(() =>
+  since.value
+    ? relativeTime(since.value, props.now, locale.value.replace('_', '-'))
+    : ''
+);
+const sinceTitle = computed(() => {
+  if (!since.value) return '';
+  const date = since.value.toLocaleString(locale.value.replace('_', '-'));
+  const base = t('KANBAN.BOARD.IN_STAGE_SINCE', { date });
+  return stale.value
+    ? `${base} · ${t('KANBAN.BOARD.STALE_HINT', { days: props.stageLimit })}`
+    : base;
+});
+
 const editing = ref(false);
 const draft = ref('');
 const input = ref(null);
@@ -124,7 +151,9 @@ const cancel = () => {
     class="p-3 border rounded-lg select-none bg-n-solid-1 hover:border-n-strong touch-manipulation"
     :class="[
       isDragging ? 'opacity-40' : 'cursor-grab',
-      followUpStatus === 'overdue' ? 'border-n-ruby-9' : 'border-n-weak',
+      followUpStatus === 'overdue' || stale
+        ? 'border-n-ruby-9'
+        : 'border-n-weak',
     ]"
   >
     <div class="flex items-center gap-2">
@@ -171,6 +200,15 @@ const cancel = () => {
     <div class="flex items-center gap-2 mt-2 text-xs text-n-slate-10">
       <span>{{ `#${conversation.id}` }}</span>
       <span v-if="inboxName" class="truncate max-w-24">{{ inboxName }}</span>
+      <span
+        v-if="since"
+        class="flex items-center gap-1 whitespace-nowrap"
+        :class="stale ? 'text-n-ruby-11 font-medium' : ''"
+        :title="sinceTitle"
+      >
+        <Icon icon="i-lucide-hourglass" class="size-3" />
+        {{ sinceText }}
+      </span>
       <span v-if="assignee?.name" class="flex items-center gap-1 truncate">
         <Icon icon="i-lucide-user" class="size-3" />
         {{ assignee.name }}

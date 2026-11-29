@@ -32,6 +32,7 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import MessageApi from 'dashboard/api/inbox/message';
 import KanbanCard from './KanbanCard.vue';
+import KanbanAgenda from './KanbanAgenda.vue';
 import {
   NO_STAGE,
   UNASSIGNED,
@@ -41,11 +42,13 @@ import {
   followUpOf,
   followUpState,
   formatMoney,
+  isStale,
   labelsAfterMove,
   matchesSearch,
   renderStageMessage,
   stageOf,
   sumDealValues,
+  withStageEntered,
 } from './kanbanHelpers';
 
 const PAGE_SIZE = 25;
@@ -73,7 +76,10 @@ const inboxId = ref(savedFilters.inboxId || '');
 const assigneeId = ref(savedFilters.assigneeId || '');
 const search = ref('');
 const onlyOverdue = ref(false);
+const onlyStale = ref(false);
 const showConfig = ref(false);
+const showAgenda = ref(false);
+const agendaRefreshKey = ref(0);
 
 // One clock for every follow-up countdown on the board.
 const now = ref(Date.now());
@@ -83,13 +89,18 @@ let clockTimer = null;
 // The first version kept columns and stage messages per user in UI settings;
 // those are still used until an administrator saves the account's board.
 const { isAdmin } = useAdmin();
-const boardSettings = ref({ columns: [], stage_messages: {} });
+const boardSettings = ref({
+  columns: [],
+  stage_messages: {},
+  stage_limits: {},
+});
 let boardReady = false;
 
 const hasAccountSettings = computed(
   () =>
     boardSettings.value.columns.length > 0 ||
-    Object.keys(boardSettings.value.stage_messages).length > 0
+    Object.keys(boardSettings.value.stage_messages || {}).length > 0 ||
+    Object.keys(boardSettings.value.stage_limits || {}).length > 0
 );
 
 const legacyColumns = computed(() => {
@@ -121,6 +132,9 @@ const stageMessages = computed(() =>
     : legacyStageMessages.value
 );
 
+// title -> days; only kept on the account board (no legacy per-user version).
+const stageLimits = computed(() => boardSettings.value.stage_limits || {});
+
 const saveBoardSettings = async changes => {
   if (!isAdmin.value) return;
   const previous = boardSettings.value;
@@ -128,12 +142,13 @@ const saveBoardSettings = async changes => {
   const next = {
     columns: rawColumns.value,
     stage_messages: stageMessages.value,
+    stage_limits: stageLimits.value,
     ...changes,
   };
   boardSettings.value = next;
   try {
     const { data } = await KanbanSettingsApi.update(next);
-    boardSettings.value = data;
+    boardSettings.value = { stage_limits: {}, ...data };
   } catch (error) {
     boardSettings.value = previous;
     useAlert(t('KANBAN.BOARD.SETTINGS_ERROR'));
@@ -148,6 +163,14 @@ const updateStageMessage = (title, changes) => {
       [title]: { ...current, ...changes },
     },
   });
+};
+
+const updateStageLimit = (title, raw) => {
+  const days = Number.parseInt(raw, 10);
+  const next = { ...stageLimits.value };
+  if (Number.isFinite(days) && days > 0) next[title] = days;
+  else delete next[title];
+  saveBoardSettings({ stage_limits: next });
 };
 
 // column key -> { items, page, total, hasMore, loading }
@@ -185,11 +208,24 @@ const columnState = key => {
 const isOverdue = conversation =>
   followUpState(followUpOf(conversation), now.value) === 'overdue';
 
+const isStaleIn = (conversation, key) =>
+  isStale(conversation, key, stageLimits.value[key], now.value);
+
 const visibleItems = key =>
   columnState(key).items.filter(
     c =>
-      matchesSearch(c, search.value) && (!onlyOverdue.value || isOverdue(c))
+      matchesSearch(c, search.value) &&
+      (!onlyOverdue.value || isOverdue(c)) &&
+      (!onlyStale.value || isStaleIn(c, key))
   );
+
+const staleCount = computed(() =>
+  boardKeys.value.reduce(
+    (total, key) =>
+      total + columnState(key).items.filter(c => isStaleIn(c, key)).length,
+    0
+  )
+);
 
 const overdueCount = computed(() =>
   boardKeys.value.reduce(
@@ -308,7 +344,10 @@ const silentRefresh = async () => {
 
 const scheduleRefresh = () => {
   clearTimeout(refreshTimer);
-  refreshTimer = setTimeout(silentRefresh, EVENT_REFRESH_DELAY_MS);
+  refreshTimer = setTimeout(() => {
+    silentRefresh();
+    if (showAgenda.value) agendaRefreshKey.value += 1;
+  }, EVENT_REFRESH_DELAY_MS);
 };
 
 useEmitter('fetch_conversation_stats', scheduleRefresh);
@@ -343,11 +382,16 @@ const moveConversation = async (conversationId, fromKey, toKey) => {
   const conversation = source.items[index];
   const nextLabels = labelsAfterMove(conversation, columnTitles.value, toKey);
   const previousLabels = conversation.labels;
+  const previousAttributes = conversation.additional_attributes;
 
   // Move optimistically, roll back if the server refuses.
   source.items.splice(index, 1);
   if (source.total !== null) source.total -= 1;
   conversation.labels = nextLabels;
+  // The server records the real time too; this only shows "now" right away.
+  if (toKey !== NO_STAGE) {
+    conversation.additional_attributes = withStageEntered(conversation, toKey);
+  }
   target.items.unshift(conversation);
   if (target.total !== null) target.total += 1;
   pendingMoves += 1;
@@ -359,6 +403,7 @@ const moveConversation = async (conversationId, fromKey, toKey) => {
     target.items.splice(target.items.indexOf(conversation), 1);
     if (target.total !== null) target.total -= 1;
     conversation.labels = previousLabels;
+    conversation.additional_attributes = previousAttributes;
     source.items.splice(index, 0, conversation);
     if (source.total !== null) source.total += 1;
     useAlert(t('KANBAN.BOARD.MOVE_ERROR'));
@@ -523,7 +568,13 @@ const columnColor = key =>
 
 const hasFilters = computed(
   () =>
-    !!(inboxId.value || assigneeId.value || search.value || onlyOverdue.value)
+    !!(
+      inboxId.value ||
+      assigneeId.value ||
+      search.value ||
+      onlyOverdue.value ||
+      onlyStale.value
+    )
 );
 
 const clearFilters = () => {
@@ -531,6 +582,7 @@ const clearFilters = () => {
   assigneeId.value = '';
   search.value = '';
   onlyOverdue.value = false;
+  onlyStale.value = false;
 };
 
 onMounted(async () => {
@@ -540,7 +592,7 @@ onMounted(async () => {
     store.dispatch('agents/get'),
     KanbanSettingsApi.show()
       .then(({ data }) => {
-        boardSettings.value = data;
+        boardSettings.value = { stage_limits: {}, ...data };
       })
       .catch(() => {
         // Without the account board the legacy per-user columns still work.
@@ -578,7 +630,9 @@ watch(columnTitles, (next, prev) => {
 </script>
 
 <template>
-  <section class="flex flex-col w-full h-full overflow-hidden bg-n-surface-1">
+  <section
+    class="relative flex flex-col w-full h-full overflow-hidden bg-n-surface-1"
+  >
     <header class="flex flex-col gap-3 px-6 pt-4 pb-3 border-b border-n-weak">
       <div class="flex items-center gap-2">
         <Icon icon="i-lucide-columns-3" class="size-5 text-n-slate-11" />
@@ -600,6 +654,14 @@ watch(columnTitles, (next, prev) => {
             sm
             :title="t('KANBAN.BOARD.REFRESH')"
             @click="reload"
+          />
+          <Button
+            icon="i-lucide-calendar-clock"
+            slate
+            :faded="!showAgenda"
+            sm
+            :label="t('KANBAN.BOARD.AGENDA')"
+            @click="showAgenda = !showAgenda"
           />
           <Button
             icon="i-lucide-settings-2"
@@ -672,6 +734,25 @@ watch(columnTitles, (next, prev) => {
             class="px-1.5 rounded-full text-[11px] bg-n-ruby-9 text-white"
           >
             {{ overdueCount }}
+          </span>
+        </button>
+        <button
+          type="button"
+          class="flex items-center h-8 gap-1.5 px-2.5 text-sm border rounded-lg"
+          :class="
+            onlyStale
+              ? 'border-n-ruby-9 text-n-ruby-11 bg-n-alpha-2'
+              : 'border-n-weak text-n-slate-11'
+          "
+          @click="onlyStale = !onlyStale"
+        >
+          <Icon icon="i-lucide-hourglass" class="size-3.5" />
+          {{ t('KANBAN.BOARD.STALE') }}
+          <span
+            v-if="staleCount"
+            class="px-1.5 rounded-full text-[11px] bg-n-ruby-9 text-white"
+          >
+            {{ staleCount }}
           </span>
         </button>
         <Button
@@ -802,6 +883,20 @@ watch(columnTitles, (next, prev) => {
             />
             {{ t('KANBAN.BOARD.STAGE_MESSAGE_PRIVATE') }}
           </label>
+          <label class="flex items-center gap-2 mt-2 text-xs text-n-slate-11">
+            <Icon icon="i-lucide-hourglass" class="size-3.5" />
+            {{ t('KANBAN.BOARD.STAGE_LIMIT') }}
+            <input
+              type="number"
+              min="1"
+              max="365"
+              class="!w-16 !h-7 !px-2 !py-0 !mb-0 text-xs"
+              :value="stageLimits[title] || ''"
+              :disabled="!isAdmin"
+              @change="updateStageLimit(title, $event.target.value)"
+            />
+            {{ t('KANBAN.BOARD.STAGE_LIMIT_DAYS') }}
+          </label>
         </div>
       </div>
     </div>
@@ -863,8 +958,10 @@ watch(columnTitles, (next, prev) => {
             :label-colors="labelColors"
             :inbox-name="inboxNames[conversation.inbox_id] || ''"
             :is-dragging="drag.active && drag.conversation?.id === conversation.id"
-            @pointerdown="onCardPointerDown($event, conversation, key)"
             :now="now"
+            :stage="key"
+            :stage-limit="stageLimits[key] || 0"
+            @pointerdown="onCardPointerDown($event, conversation, key)"
             @save-value="value => saveAttribute(conversation, DEAL_VALUE_KEY, value)"
             @save-follow-up="
               value => saveAttribute(conversation, FOLLOW_UP_KEY, value)
@@ -906,5 +1003,17 @@ watch(columnTitles, (next, prev) => {
         :inbox-name="inboxNames[drag.conversation.inbox_id] || ''"
       />
     </div>
+
+    <KanbanAgenda
+      v-if="showAgenda"
+      :inbox-id="inboxId"
+      :assignee-id="assigneeId"
+      :board-titles="columnTitles"
+      :label-colors="labelColors"
+      :now="now"
+      :refresh-key="agendaRefreshKey"
+      @close="showAgenda = false"
+      @open="openConversation"
+    />
   </section>
 </template>
