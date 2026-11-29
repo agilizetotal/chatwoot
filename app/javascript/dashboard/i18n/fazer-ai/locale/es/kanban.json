@@ -6,6 +6,24 @@
       "UPGRADE_PROMPT": "Suscríbase a Chatwoot Pro de fazer.ai para acceder a los embudos Kanban, la gestión de tareas y la automatización de flujos de trabajo.",
       "NON_ADMIN_MESSAGE": "La función Kanban no está disponible en su plan actual. Contacte a su administrador para mejorar el plan.",
       "UPGRADE_NOW": "Mejorar plan"
+    },
+    "BOARD": {
+      "TITLE": "Kanban",
+      "NO_STAGE": "Sin etapa",
+      "STATUS_OPEN": "Abiertas",
+      "STATUS_PENDING": "Pendientes",
+      "STATUS_RESOLVED": "Resueltas",
+      "STATUS_ALL": "Todas",
+      "REFRESH": "Actualizar",
+      "CONFIGURE": "Columnas",
+      "CONFIGURE_HELP": "Elige las etiquetas que serán columnas del tablero. Arrastrar una conversación cambia su etiqueta de columna y mantiene las demás.",
+      "NO_LABELS": "Aún no hay etiquetas. Créalas en Configuración > Etiquetas.",
+      "ORDER": "Orden:",
+      "EMPTY_BOARD": "Haz clic en Columnas para elegir las etapas de tu embudo.",
+      "EMPTY_COLUMN": "Sin conversaciones",
+      "LOAD_MORE": "Cargar más",
+      "LOAD_ERROR": "No se pudieron cargar las conversaciones.",
+      "MOVE_ERROR": "No se pudo mover la conversación."
     }
   }
 }
