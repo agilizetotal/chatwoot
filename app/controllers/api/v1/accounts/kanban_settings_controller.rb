@@ -18,6 +18,6 @@ class Api::V1::Accounts::KanbanSettingsController < Api::V1::Accounts::BaseContr
   end
 
   def permitted_params
-    params.permit(columns: [], stage_messages: {})
+    params.permit(columns: [], stage_messages: {}, stage_limits: {})
   end
 end
