@@ -1,18 +1,25 @@
 import {
+  AGENDA_GROUPS,
   NO_STAGE,
   UNASSIGNED,
   buildColumnFilter,
+  agendaGroupOf,
+  daysSince,
   dealValue,
   followUpOf,
   followUpState,
   formatMoney,
+  groupFollowUps,
+  isStale,
   labelsAfterMove,
   matchesSearch,
   parseMoneyInput,
   renderStageMessage,
   stageOf,
+  stageSince,
   sumDealValues,
   toDateTimeLocal,
+  withStageEntered,
 } from '../kanbanHelpers';
 
 const board = ['lead', 'proposta', 'fechado'];
@@ -189,5 +196,87 @@ describe('matchesSearch', () => {
     expect(matchesSearch(conv(), 'ORÇAMENTO')).toBe(true);
     expect(matchesSearch(conv(), 'joão')).toBe(false);
     expect(matchesSearch(conv(), '')).toBe(true);
+  });
+});
+
+describe('time in stage', () => {
+  const now = new Date('2026-11-29T12:00:00Z').getTime();
+  const staged = {
+    additional_attributes: {
+      kanban_label_since: {
+        proposta: '2026-11-20T12:00:00Z',
+        broken: 'not a date',
+      },
+    },
+  };
+
+  it('reads when the card entered its stage', () => {
+    expect(stageSince(staged, 'proposta').toISOString()).toBe(
+      '2026-11-20T12:00:00.000Z'
+    );
+    expect(stageSince(staged, 'lead')).toBeNull();
+    expect(stageSince(staged, 'broken')).toBeNull();
+    expect(stageSince(staged, NO_STAGE)).toBeNull();
+    expect(stageSince({}, 'proposta')).toBeNull();
+  });
+
+  it('counts whole days', () => {
+    expect(daysSince(stageSince(staged, 'proposta'), now)).toBe(9);
+    expect(daysSince(new Date(now - 1000), now)).toBe(0);
+    expect(daysSince(null, now)).toBe(0);
+  });
+
+  it('flags stalled cards only past the limit', () => {
+    expect(isStale(staged, 'proposta', 7, now)).toBe(true);
+    expect(isStale(staged, 'proposta', 9, now)).toBe(true);
+    expect(isStale(staged, 'proposta', 10, now)).toBe(false);
+    expect(isStale(staged, 'proposta', 0, now)).toBe(false);
+    expect(isStale(staged, 'lead', 1, now)).toBe(false);
+  });
+
+  it('marks a stage as entered now, keeping the rest', () => {
+    const next = withStageEntered(
+      {
+        additional_attributes: {
+          referer: 'x',
+          ...staged.additional_attributes,
+        },
+      },
+      'fechado',
+      now
+    );
+    expect(next.referer).toBe('x');
+    expect(next.kanban_label_since.proposta).toBe('2026-11-20T12:00:00Z');
+    expect(next.kanban_label_since.fechado).toBe('2026-11-29T12:00:00.000Z');
+  });
+});
+
+describe('follow-up agenda', () => {
+  // Local-time dates so the test does not depend on the machine's time zone.
+  const now = new Date(2026, 10, 29, 10, 0).getTime();
+  const at = (day, hour) => new Date(2026, 10, day, hour, 0).toISOString();
+
+  it('groups by calendar day', () => {
+    expect(agendaGroupOf(new Date(at(29, 9)), now)).toBe('overdue');
+    expect(agendaGroupOf(new Date(at(29, 18)), now)).toBe('today');
+    expect(agendaGroupOf(new Date(at(30, 8)), now)).toBe('tomorrow');
+    expect(agendaGroupOf(new Date(2026, 11, 6, 9), now)).toBe('week');
+    expect(agendaGroupOf(new Date(2026, 11, 7, 9), now)).toBe('later');
+  });
+
+  it('sorts each group and skips bad dates', () => {
+    const groups = groupFollowUps(
+      [
+        { id: 1, follow_up: at(29, 20) },
+        { id: 2, follow_up: at(29, 15) },
+        { id: 3, follow_up: 'nope' },
+        { id: 4, follow_up: at(28, 9) },
+      ],
+      now
+    );
+    expect(groups.today.map(i => i.id)).toEqual([2, 1]);
+    expect(groups.overdue.map(i => i.id)).toEqual([4]);
+    expect(Object.keys(groups)).toEqual(AGENDA_GROUPS);
+    expect(Object.values(groups).flat()).toHaveLength(3);
   });
 });
