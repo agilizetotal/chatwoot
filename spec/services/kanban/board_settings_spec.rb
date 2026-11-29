@@ -20,6 +20,14 @@ RSpec.describe Kanban::BoardSettings do
       expect(messages['z']).to eq('text' => '', 'is_private' => true)
     end
 
+    it 'keeps only whole-day stage limits between 1 and 365' do
+      limits = described_class.normalize(
+        'stage_limits' => { 'proposta' => '3', 'lead' => 0, 'x' => 'abc', 'y' => 999, ' ' => 2 }
+      )['stage_limits']
+
+      expect(limits).to eq('proposta' => 3)
+    end
+
     it 'treats anything that is not a hash as empty' do
       expect(described_class.normalize('stage_messages' => 'oops')['stage_messages']).to eq({})
       expect(described_class.normalize(nil)).to eq('columns' => [], 'stage_messages' => {})
