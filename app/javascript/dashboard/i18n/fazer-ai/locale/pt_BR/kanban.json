@@ -45,7 +45,22 @@
       "STAGE_MESSAGE_PRIVATE": "Nota interna (não vai para o cliente)",
       "STAGE_MESSAGE_ERROR": "A conversa foi movida, mas a mensagem da etapa não foi enviada.",
       "ADMIN_ONLY": "Só administradores alteram as colunas e mensagens. O quadro é o mesmo para toda a conta.",
-      "SETTINGS_ERROR": "Não foi possível salvar a configuração do quadro."
+      "SETTINGS_ERROR": "Não foi possível salvar a configuração do quadro.",
+      "IN_STAGE_SINCE": "Na etapa desde {date}",
+      "STALE": "Parados",
+      "STALE_HINT": "Mais de {days} dias nesta etapa",
+      "STAGE_LIMIT": "Alerta após",
+      "STAGE_LIMIT_DAYS": "dias na etapa",
+      "AGENDA": "Agenda",
+      "AGENDA_TITLE": "Follow-ups agendados",
+      "AGENDA_EMPTY": "Nenhum follow-up agendado.",
+      "AGENDA_ERROR": "Não foi possível carregar a agenda.",
+      "AGENDA_GROUP_OVERDUE": "Atrasados",
+      "AGENDA_GROUP_TODAY": "Hoje",
+      "AGENDA_GROUP_TOMORROW": "Amanhã",
+      "AGENDA_GROUP_WEEK": "Próximos 7 dias",
+      "AGENDA_GROUP_LATER": "Mais tarde",
+      "CLOSE": "Fechar"
     }
   }
 }
