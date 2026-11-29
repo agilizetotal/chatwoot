@@ -105,3 +105,9 @@ remove_orphan_conversations_job:
   cron: '0 */12 * * *'
   class: 'Internal::RemoveOrphanConversationsJob'
   queue: housekeeping
+
+# agilizetotal fork: posts a note on conversations whose Kanban follow-up is due
+kanban_follow_up_reminder_job:
+  cron: '*/5 * * * *'
+  class: 'Kanban::FollowUpReminderJob'
+  queue: scheduled_jobs

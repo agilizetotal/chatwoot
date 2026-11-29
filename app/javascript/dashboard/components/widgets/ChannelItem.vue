@@ -63,6 +63,7 @@ const isActive = computed(() => {
     'twilio',
     'api',
     'whatsapp',
+    'evolution',
     'sms',
     'telegram',
     'line',

@@ -1,0 +1,28 @@
+{
+  "EVOLUTION_INBOX": {
+    "CARD_TITLE": "WhatsApp (Evolution)",
+    "CARD_DESCRIPTION": "Connect a number by scanning a QR code",
+    "TITLE": "WhatsApp via Evolution API",
+    "DESC": "Name the inbox and connect WhatsApp by scanning the QR code. The Evolution instance is created automatically.",
+    "NAME_LABEL": "Inbox name",
+    "NAME_PLACEHOLDER": "E.g. Sales WhatsApp",
+    "NAME_ERROR": "Enter a name",
+    "SUBMIT": "Create and show QR code",
+    "NOT_CONFIGURED": "Evolution API is not configured on this server. Set EVOLUTION_API_URL and EVOLUTION_API_KEY.",
+    "CREATE_ERROR": "Could not create the inbox on Evolution: {error}",
+    "SCAN_TITLE": "Connect WhatsApp",
+    "SCAN_STEPS": "On your phone, open WhatsApp → Linked devices → Link a device and point it at the code.",
+    "QR_LOADING": "Generating QR code…",
+    "QR_ERROR": "Could not generate the QR code.",
+    "NEW_QR": "Generate a new QR code",
+    "QR_PAUSED": "The QR code expired. Generate another one when your phone is at hand.",
+    "USE_PHONE": "Connect with a phone number instead",
+    "PHONE_LABEL": "WhatsApp number with area code",
+    "PHONE_PLACEHOLDER": "E.g. +1 555 123 4567",
+    "GET_CODE": "Get code",
+    "PAIRING_HINT": "On your phone: Linked devices → Link a device → Link with phone number, and type:",
+    "STATE_CONNECTING": "Waiting for the scan…",
+    "STATE_OPEN": "Connected! Opening the inbox…",
+    "CONTINUE": "Continue"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "EVOLUTION_INBOX": {
+    "CARD_TITLE": "WhatsApp (Evolution)",
+    "CARD_DESCRIPTION": "Conecte um número lendo o QR code",
+    "TITLE": "WhatsApp pela Evolution API",
+    "DESC": "Dê um nome à caixa de entrada e conecte o WhatsApp lendo o QR code. A instância é criada na Evolution automaticamente.",
+    "NAME_LABEL": "Nome da caixa de entrada",
+    "NAME_PLACEHOLDER": "Ex.: Vendas WhatsApp",
+    "NAME_ERROR": "Informe um nome",
+    "SUBMIT": "Criar e gerar QR code",
+    "NOT_CONFIGURED": "A Evolution API não está configurada neste servidor. Defina EVOLUTION_API_URL e EVOLUTION_API_KEY.",
+    "CREATE_ERROR": "Não foi possível criar a caixa na Evolution: {error}",
+    "SCAN_TITLE": "Conecte o WhatsApp",
+    "SCAN_STEPS": "No celular, abra o WhatsApp → Aparelhos conectados → Conectar aparelho e aponte para o código.",
+    "QR_LOADING": "Gerando QR code…",
+    "QR_ERROR": "Não foi possível gerar o QR code.",
+    "NEW_QR": "Gerar novo QR code",
+    "QR_PAUSED": "O QR code venceu. Gere outro quando estiver com o celular em mãos.",
+    "USE_PHONE": "Prefiro conectar com o número de telefone",
+    "PHONE_LABEL": "Número do WhatsApp com DDD",
+    "PHONE_PLACEHOLDER": "Ex.: 11 99999-0000",
+    "GET_CODE": "Gerar código",
+    "PAIRING_HINT": "No celular: Aparelhos conectados → Conectar aparelho → Conectar com número de telefone, e digite:",
+    "STATE_CONNECTING": "Aguardando leitura…",
+    "STATE_OPEN": "Conectado! Abrindo a caixa de entrada…",
+    "CONTINUE": "Continuar"
+  }
+}
