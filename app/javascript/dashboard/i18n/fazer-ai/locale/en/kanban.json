@@ -45,7 +45,22 @@
       "STAGE_MESSAGE_PRIVATE": "Private note (not sent to the customer)",
       "STAGE_MESSAGE_ERROR": "The conversation moved, but the stage message was not sent.",
       "ADMIN_ONLY": "Only administrators change columns and messages. The board is shared by the whole account.",
-      "SETTINGS_ERROR": "Could not save the board settings."
+      "SETTINGS_ERROR": "Could not save the board settings.",
+      "IN_STAGE_SINCE": "In this stage since {date}",
+      "STALE": "Stalled",
+      "STALE_HINT": "More than {days} days in this stage",
+      "STAGE_LIMIT": "Alert after",
+      "STAGE_LIMIT_DAYS": "days in stage",
+      "AGENDA": "Agenda",
+      "AGENDA_TITLE": "Scheduled follow-ups",
+      "AGENDA_EMPTY": "No follow-ups scheduled.",
+      "AGENDA_ERROR": "Could not load the agenda.",
+      "AGENDA_GROUP_OVERDUE": "Overdue",
+      "AGENDA_GROUP_TODAY": "Today",
+      "AGENDA_GROUP_TOMORROW": "Tomorrow",
+      "AGENDA_GROUP_WEEK": "Next 7 days",
+      "AGENDA_GROUP_LATER": "Later",
+      "CLOSE": "Close"
     }
   }
 }
