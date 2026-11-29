@@ -40,10 +40,12 @@
       "FOLLOW_UP_ERROR": "Não foi possível salvar o follow-up.",
       "ONLY_OVERDUE": "Atrasados",
       "STAGE_MESSAGES": "Mensagem ao entrar na etapa",
-      "STAGE_MESSAGES_HELP": "Quando você arrastar uma conversa para a coluna, esta mensagem é enviada. Variáveis: {'{{nome}}'}, {'{{nome_completo}}'}, {'{{etapa}}'}, {'{{valor}}'}. Deixe vazio para não enviar nada. Vale para o seu usuário.",
+      "STAGE_MESSAGES_HELP": "Quando você arrastar uma conversa para a coluna, esta mensagem é enviada. Variáveis: {'{{nome}}'}, {'{{nome_completo}}'}, {'{{etapa}}'}, {'{{valor}}'}. Deixe vazio para não enviar nada. Vale para toda a conta.",
       "STAGE_MESSAGE_PLACEHOLDER": "Ex.: Olá {'{{nome}}'}, sua proposta está pronta!",
       "STAGE_MESSAGE_PRIVATE": "Nota interna (não vai para o cliente)",
-      "STAGE_MESSAGE_ERROR": "A conversa foi movida, mas a mensagem da etapa não foi enviada."
+      "STAGE_MESSAGE_ERROR": "A conversa foi movida, mas a mensagem da etapa não foi enviada.",
+      "ADMIN_ONLY": "Só administradores alteram as colunas e mensagens. O quadro é o mesmo para toda a conta.",
+      "SETTINGS_ERROR": "Não foi possível salvar a configuração do quadro."
     }
   }
 }
