@@ -1,0 +1,28 @@
+{
+  "EVOLUTION_INBOX": {
+    "CARD_TITLE": "WhatsApp (Evolution)",
+    "CARD_DESCRIPTION": "Conecta un número escaneando un código QR",
+    "TITLE": "WhatsApp con Evolution API",
+    "DESC": "Ponle un nombre a la bandeja y conecta WhatsApp escaneando el código QR. La instancia se crea en Evolution automáticamente.",
+    "NAME_LABEL": "Nombre de la bandeja de entrada",
+    "NAME_PLACEHOLDER": "Ej.: Ventas WhatsApp",
+    "NAME_ERROR": "Ingresa un nombre",
+    "SUBMIT": "Crear y mostrar código QR",
+    "NOT_CONFIGURED": "Evolution API no está configurada en este servidor. Define EVOLUTION_API_URL y EVOLUTION_API_KEY.",
+    "CREATE_ERROR": "No se pudo crear la bandeja en Evolution: {error}",
+    "SCAN_TITLE": "Conecta WhatsApp",
+    "SCAN_STEPS": "En el celular, abre WhatsApp → Dispositivos vinculados → Vincular un dispositivo y apunta al código.",
+    "QR_LOADING": "Generando código QR…",
+    "QR_ERROR": "No se pudo generar el código QR.",
+    "NEW_QR": "Generar nuevo código QR",
+    "QR_PAUSED": "El código QR venció. Genera otro cuando tengas el celular a mano.",
+    "USE_PHONE": "Prefiero conectar con el número de teléfono",
+    "PHONE_LABEL": "Número de WhatsApp con código de área",
+    "PHONE_PLACEHOLDER": "Ej.: 11 99999-0000",
+    "GET_CODE": "Generar código",
+    "PAIRING_HINT": "En el celular: Dispositivos vinculados → Vincular un dispositivo → Vincular con número de teléfono, y escribe:",
+    "STATE_CONNECTING": "Esperando el escaneo…",
+    "STATE_OPEN": "¡Conectado! Abriendo la bandeja…",
+    "CONTINUE": "Continuar"
+  }
+}
