@@ -40,10 +40,12 @@
       "FOLLOW_UP_ERROR": "No se pudo guardar el seguimiento.",
       "ONLY_OVERDUE": "Atrasados",
       "STAGE_MESSAGES": "Mensaje al entrar en la etapa",
-      "STAGE_MESSAGES_HELP": "Al arrastrar una conversación a la columna, se envía este mensaje. Variables: {'{{nome}}'}, {'{{nome_completo}}'}, {'{{etapa}}'}, {'{{valor}}'}. Déjalo vacío para no enviar nada. Aplica a tu usuario.",
+      "STAGE_MESSAGES_HELP": "Al arrastrar una conversación a la columna, se envía este mensaje. Variables: {'{{nome}}'}, {'{{nome_completo}}'}, {'{{etapa}}'}, {'{{valor}}'}. Déjalo vacío para no enviar nada. Aplica a toda la cuenta.",
       "STAGE_MESSAGE_PLACEHOLDER": "Ej.: Hola {'{{nome}}'}, ¡tu propuesta está lista!",
       "STAGE_MESSAGE_PRIVATE": "Nota interna (no va al cliente)",
-      "STAGE_MESSAGE_ERROR": "La conversación se movió, pero el mensaje de la etapa no se envió."
+      "STAGE_MESSAGE_ERROR": "La conversación se movió, pero el mensaje de la etapa no se envió.",
+      "ADMIN_ONLY": "Solo los administradores cambian columnas y mensajes. El tablero es el mismo para toda la cuenta.",
+      "SETTINGS_ERROR": "No se pudo guardar la configuración del tablero."
     }
   }
 }
