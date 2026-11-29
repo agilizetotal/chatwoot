@@ -41,6 +41,13 @@ const channelList = computed(() => {
       description: t('INBOX_MGMT.ADD.AUTH.CHANNEL.WHATSAPP.DESCRIPTION'),
       icon: 'i-woot-whatsapp',
     },
+    // agilizetotal fork: WhatsApp through the Evolution API, by QR code.
+    {
+      key: 'evolution',
+      title: t('EVOLUTION_INBOX.CARD_TITLE'),
+      description: t('EVOLUTION_INBOX.CARD_DESCRIPTION'),
+      icon: 'i-woot-whatsapp',
+    },
     {
       key: 'sms',
       title: t('INBOX_MGMT.ADD.AUTH.CHANNEL.SMS.TITLE'),
