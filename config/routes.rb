@@ -473,6 +473,11 @@ Rails.application.routes.draw do
           resources :labels, only: [:index, :show, :create, :update, :destroy]
           resource :kanban_settings, only: [:show, :update]
           resources :kanban_follow_ups, only: [:index]
+          resources :evolution_inboxes, only: [:index, :create, :show] do
+            member do
+              post :qr
+            end
+          end
 
           resources :notifications, only: [:index, :update, :destroy] do
             collection do
