@@ -40,10 +40,12 @@
       "FOLLOW_UP_ERROR": "Could not save the follow-up.",
       "ONLY_OVERDUE": "Overdue",
       "STAGE_MESSAGES": "Message when entering a stage",
-      "STAGE_MESSAGES_HELP": "When you drag a conversation into the column, this message is sent. Variables: {'{{nome}}'}, {'{{nome_completo}}'}, {'{{etapa}}'}, {'{{valor}}'}. Leave empty to send nothing. Applies to your user.",
+      "STAGE_MESSAGES_HELP": "When you drag a conversation into the column, this message is sent. Variables: {'{{nome}}'}, {'{{nome_completo}}'}, {'{{etapa}}'}, {'{{valor}}'}. Leave empty to send nothing. Applies to the whole account.",
       "STAGE_MESSAGE_PLACEHOLDER": "E.g. Hi {'{{nome}}'}, your proposal is ready!",
       "STAGE_MESSAGE_PRIVATE": "Private note (not sent to the customer)",
-      "STAGE_MESSAGE_ERROR": "The conversation moved, but the stage message was not sent."
+      "STAGE_MESSAGE_ERROR": "The conversation moved, but the stage message was not sent.",
+      "ADMIN_ONLY": "Only administrators change columns and messages. The board is shared by the whole account.",
+      "SETTINGS_ERROR": "Could not save the board settings."
     }
   }
 }
