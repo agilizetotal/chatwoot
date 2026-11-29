@@ -23,7 +23,27 @@
       "EMPTY_COLUMN": "No conversations",
       "LOAD_MORE": "Load more",
       "LOAD_ERROR": "Could not load conversations.",
-      "MOVE_ERROR": "Could not move the conversation."
+      "MOVE_ERROR": "Could not move the conversation.",
+      "UNREAD": "Unread messages",
+      "VALUE_PLACEHOLDER": "Value, e.g. 1,500.00",
+      "EDIT_VALUE": "Edit deal value",
+      "ADD_VALUE": "Add value",
+      "VALUE_ERROR": "Could not save the value.",
+      "SEARCH": "Search the board",
+      "ALL_INBOXES": "All inboxes",
+      "ALL_AGENTS": "All agents",
+      "UNASSIGNED": "Unassigned",
+      "CLEAR_FILTERS": "Clear",
+      "BOARD_VALUE": "Total value on the board (loaded cards)",
+      "SCHEDULE_FOLLOW_UP": "Schedule follow-up",
+      "CLEAR_FOLLOW_UP": "Remove follow-up",
+      "FOLLOW_UP_ERROR": "Could not save the follow-up.",
+      "ONLY_OVERDUE": "Overdue",
+      "STAGE_MESSAGES": "Message when entering a stage",
+      "STAGE_MESSAGES_HELP": "When you drag a conversation into the column, this message is sent. Variables: {'{{nome}}'}, {'{{nome_completo}}'}, {'{{etapa}}'}, {'{{valor}}'}. Leave empty to send nothing. Applies to your user.",
+      "STAGE_MESSAGE_PLACEHOLDER": "E.g. Hi {'{{nome}}'}, your proposal is ready!",
+      "STAGE_MESSAGE_PRIVATE": "Private note (not sent to the customer)",
+      "STAGE_MESSAGE_ERROR": "The conversation moved, but the stage message was not sent."
     }
   }
 }
