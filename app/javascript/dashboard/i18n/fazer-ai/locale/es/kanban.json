@@ -45,7 +45,22 @@
       "STAGE_MESSAGE_PRIVATE": "Nota interna (no va al cliente)",
       "STAGE_MESSAGE_ERROR": "La conversación se movió, pero el mensaje de la etapa no se envió.",
       "ADMIN_ONLY": "Solo los administradores cambian columnas y mensajes. El tablero es el mismo para toda la cuenta.",
-      "SETTINGS_ERROR": "No se pudo guardar la configuración del tablero."
+      "SETTINGS_ERROR": "No se pudo guardar la configuración del tablero.",
+      "IN_STAGE_SINCE": "En esta etapa desde {date}",
+      "STALE": "Estancados",
+      "STALE_HINT": "Más de {days} días en esta etapa",
+      "STAGE_LIMIT": "Alertar después de",
+      "STAGE_LIMIT_DAYS": "días en la etapa",
+      "AGENDA": "Agenda",
+      "AGENDA_TITLE": "Seguimientos programados",
+      "AGENDA_EMPTY": "No hay seguimientos programados.",
+      "AGENDA_ERROR": "No se pudo cargar la agenda.",
+      "AGENDA_GROUP_OVERDUE": "Atrasados",
+      "AGENDA_GROUP_TODAY": "Hoy",
+      "AGENDA_GROUP_TOMORROW": "Mañana",
+      "AGENDA_GROUP_WEEK": "Próximos 7 días",
+      "AGENDA_GROUP_LATER": "Más adelante",
+      "CLOSE": "Cerrar"
     }
   }
 }
