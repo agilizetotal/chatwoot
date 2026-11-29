@@ -6,6 +6,24 @@
       "UPGRADE_PROMPT": "Subscribe to fazer.ai Chatwoot Pro to access Kanban funnels, task management, and workflow automation.",
       "NON_ADMIN_MESSAGE": "The Kanban feature is not available on your current plan. Please reach out to your administrator to upgrade.",
       "UPGRADE_NOW": "Upgrade now"
+    },
+    "BOARD": {
+      "TITLE": "Kanban",
+      "NO_STAGE": "No stage",
+      "STATUS_OPEN": "Open",
+      "STATUS_PENDING": "Pending",
+      "STATUS_RESOLVED": "Resolved",
+      "STATUS_ALL": "All",
+      "REFRESH": "Refresh",
+      "CONFIGURE": "Columns",
+      "CONFIGURE_HELP": "Pick the labels that become board columns. Dragging a conversation swaps its column label and keeps the others.",
+      "NO_LABELS": "No labels yet. Create labels in Settings > Labels.",
+      "ORDER": "Order:",
+      "EMPTY_BOARD": "Click Columns to choose the stages of your pipeline.",
+      "EMPTY_COLUMN": "No conversations",
+      "LOAD_MORE": "Load more",
+      "LOAD_ERROR": "Could not load conversations.",
+      "MOVE_ERROR": "Could not move the conversation."
     }
   }
 }
