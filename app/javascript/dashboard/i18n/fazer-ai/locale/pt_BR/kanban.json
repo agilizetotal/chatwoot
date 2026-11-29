@@ -6,6 +6,24 @@
       "UPGRADE_PROMPT": "Assine o Chatwoot Pro fazer.ai para acessar funis Kanban, gerenciamento de tarefas e automação de fluxo de trabalho.",
       "NON_ADMIN_MESSAGE": "O recurso Kanban não está disponível no seu plano atual. Entre em contato com o administrador para fazer o upgrade.",
       "UPGRADE_NOW": "Fazer upgrade"
+    },
+    "BOARD": {
+      "TITLE": "Kanban",
+      "NO_STAGE": "Sem etapa",
+      "STATUS_OPEN": "Abertas",
+      "STATUS_PENDING": "Pendentes",
+      "STATUS_RESOLVED": "Resolvidas",
+      "STATUS_ALL": "Todas",
+      "REFRESH": "Atualizar",
+      "CONFIGURE": "Colunas",
+      "CONFIGURE_HELP": "Escolha as etiquetas que viram colunas do quadro. Arrastar uma conversa troca a etiqueta da coluna e mantém as outras.",
+      "NO_LABELS": "Nenhuma etiqueta criada ainda. Crie etiquetas em Configurações > Etiquetas.",
+      "ORDER": "Ordem:",
+      "EMPTY_BOARD": "Clique em Colunas para escolher as etapas do seu funil.",
+      "EMPTY_COLUMN": "Nenhuma conversa",
+      "LOAD_MORE": "Carregar mais",
+      "LOAD_ERROR": "Não foi possível carregar as conversas.",
+      "MOVE_ERROR": "Não foi possível mover a conversa."
     }
   }
 }
