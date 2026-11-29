@@ -23,7 +23,27 @@
       "EMPTY_COLUMN": "Sin conversaciones",
       "LOAD_MORE": "Cargar más",
       "LOAD_ERROR": "No se pudieron cargar las conversaciones.",
-      "MOVE_ERROR": "No se pudo mover la conversación."
+      "MOVE_ERROR": "No se pudo mover la conversación.",
+      "UNREAD": "Mensajes no leídos",
+      "VALUE_PLACEHOLDER": "Valor, ej.: 1.500,00",
+      "EDIT_VALUE": "Editar valor del negocio",
+      "ADD_VALUE": "Agregar valor",
+      "VALUE_ERROR": "No se pudo guardar el valor.",
+      "SEARCH": "Buscar en el tablero",
+      "ALL_INBOXES": "Todas las bandejas",
+      "ALL_AGENTS": "Todos los agentes",
+      "UNASSIGNED": "Sin asignar",
+      "CLEAR_FILTERS": "Limpiar",
+      "BOARD_VALUE": "Valor total en el tablero (tarjetas cargadas)",
+      "SCHEDULE_FOLLOW_UP": "Agendar seguimiento",
+      "CLEAR_FOLLOW_UP": "Quitar seguimiento",
+      "FOLLOW_UP_ERROR": "No se pudo guardar el seguimiento.",
+      "ONLY_OVERDUE": "Atrasados",
+      "STAGE_MESSAGES": "Mensaje al entrar en la etapa",
+      "STAGE_MESSAGES_HELP": "Al arrastrar una conversación a la columna, se envía este mensaje. Variables: {'{{nome}}'}, {'{{nome_completo}}'}, {'{{etapa}}'}, {'{{valor}}'}. Déjalo vacío para no enviar nada. Aplica a tu usuario.",
+      "STAGE_MESSAGE_PLACEHOLDER": "Ej.: Hola {'{{nome}}'}, ¡tu propuesta está lista!",
+      "STAGE_MESSAGE_PRIVATE": "Nota interna (no va al cliente)",
+      "STAGE_MESSAGE_ERROR": "La conversación se movió, pero el mensaje de la etapa no se envió."
     }
   }
 }
